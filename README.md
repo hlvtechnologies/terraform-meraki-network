@@ -14,8 +14,26 @@ module "meraki_network_somewhere_usa" {
   vlans_enabled   = false
   webhooks        = {}
   syslog_servers  = []
+
+  # Optional appliance settings; each defaults to unmanaged.
+  firewalled_services = {
+    ICMP = { access = "unrestricted" }
+    web  = { access = "blocked" }
+  }
+  content_filtering  = { blocked_url_categories = ["meraki:contentFiltering/category/C6"] }
+  security_malware   = { mode = "enabled" }
+  security_intrusion = { mode = "prevention", ids_rulesets = "balanced" }
+  appliance_settings = { dynamic_dns_prefix = "somewhere" }
+  uplink_bandwidth   = { wan1_limit_up = 1000000, wan1_limit_down = 1000000 }
+  site_to_site_vpn = {
+    mode    = "hub"
+    subnets = [{ local_subnet = "10.0.0.0/24" }]
+  }
+  traffic_analysis_mode = "detailed"
 }
 ```
+
+> `blocked_url_categories` is write-only in the provider: importing an existing network shows a one-time update, and dashboard changes to categories are not detected.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
