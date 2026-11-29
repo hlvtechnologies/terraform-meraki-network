@@ -302,33 +302,46 @@ variable "ssids" {
     available_on_all_aps          = optional(bool, true)
     band_selection                = optional(string, "Dual band operation")
     min_bitrate                   = optional(number, 1)
-    lan_isolation_enabled         = optional(bool)
+    lan_isolation_enabled         = optional(bool, false) # bridge mode only
     mandatory_dhcp_enabled        = optional(bool, false)
-    use_vlan_tagging              = optional(bool)
+    use_vlan_tagging              = optional(bool, false) # bridge mode only
     default_vlan_id               = optional(number)
     per_client_bandwidth_limit_up = optional(number, 0)
     per_client_bandwidth_limit_dn = optional(number, 0)
     per_ssid_bandwidth_limit_up   = optional(number, 0)
     per_ssid_bandwidth_limit_dn   = optional(number, 0)
-    dot11r_enabled                = optional(bool)
-    dot11w_enabled                = optional(bool)
-    speed_burst_enabled           = optional(bool)
+    dot11r_enabled                = optional(bool, false)
+    dot11r_adaptive               = optional(bool, false)
+    dot11w_enabled                = optional(bool, false)
+    dot11w_required               = optional(bool, false)
+    speed_burst_enabled           = optional(bool, false)
+    availability_tags             = optional(list(string), [])
+    # NAT-mode only:
+    adult_content_filtering_enabled = optional(bool, false)
+    dns_rewrite_enabled             = optional(bool, false)
+    dns_rewrite_nameservers         = optional(list(string), [])
+    # Splash pages only:
+    walled_garden_enabled = optional(bool, false)
   }))
   description = <<-EOT
     Wireless SSIDs keyed by slot number (0-14). Pre-shared keys are never managed: the module
-    doesn't send psk, so the dashboard keeps whatever key is set there.
+    doesn't send psk, so the dashboard keeps whatever key is set there. Mode-specific fields are
+    only sent where the API applies them (bridge: LAN isolation, VLAN tagging; NAT: adult content
+    filtering, DNS rewrite; splash pages: walled garden; non-open auth: 802.11r/w).
   EOT
   default     = {}
 }
 
 variable "wireless_settings" {
   type = object({
-    meshing_enabled                         = optional(bool, true)
-    ipv6_bridge_enabled                     = optional(bool, false)
-    location_analytics_enabled              = optional(bool, false)
-    led_lights_on                           = optional(bool, true)
-    multicast_to_unicast_conversion_enabled = optional(bool, false)
-    upgrade_strategy                        = optional(string, "minimizeUpgradeTime")
+    meshing_enabled                           = optional(bool, true)
+    ipv6_bridge_enabled                       = optional(bool, false)
+    location_analytics_enabled                = optional(bool, false)
+    led_lights_on                             = optional(bool, true)
+    multicast_to_unicast_conversion_enabled   = optional(bool, false)
+    upgrade_strategy                          = optional(string, "minimizeUpgradeTime")
+    named_vlans_pool_dhcp_monitoring_enabled  = optional(bool, false)
+    named_vlans_pool_dhcp_monitoring_duration = optional(number, 5)
   })
   description = "Network-wide wireless settings; null leaves them unmanaged"
   default     = null
