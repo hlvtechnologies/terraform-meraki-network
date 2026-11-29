@@ -222,6 +222,7 @@ variable "site_to_site_vpn" {
       use_vpn      = optional(bool, true)
     })), [])
     subnet_nat_is_allowed = optional(bool, false)
+    nat_traversal_mode    = optional(string, "automatic")
   })
   description = "Auto VPN mode (hub, spoke, none), hubs and advertised subnets; null leaves it unmanaged"
   default     = null

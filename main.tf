@@ -3,7 +3,7 @@ terraform {
   required_providers {
     meraki = {
       source  = "ciscodevnet/meraki"
-      version = ">= 1.9.0"
+      version = ">= 1.16.0"
     }
   }
 }

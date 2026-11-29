@@ -70,4 +70,5 @@ resource "meraki_appliance_site_to_site_vpn" "this" {
   hubs                  = var.site_to_site_vpn.hubs
   subnets               = var.site_to_site_vpn.subnets
   subnet_nat_is_allowed = var.site_to_site_vpn.subnet_nat_is_allowed
+  nat_traversal_mode    = var.site_to_site_vpn.nat_traversal_mode
 }
