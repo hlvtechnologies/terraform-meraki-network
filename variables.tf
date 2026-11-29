@@ -254,6 +254,10 @@ variable "vlans" {
       ip   = string
       name = string
     })), {})
+    uplinks = optional(list(object({
+      interface   = string
+      nat_enabled = optional(bool, true)
+    })), [{ interface = "wan1" }, { interface = "wan2" }])
   }))
   description = <<-EOT
     Appliance VLANs keyed by VLAN ID (requires vlans_enabled = true). dns_nameservers is a list
