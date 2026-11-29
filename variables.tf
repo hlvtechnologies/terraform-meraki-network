@@ -137,3 +137,99 @@ variable "switch_stacks" {
   }))
   default = {}
 }
+
+variable "firewalled_services" {
+  type = map(object({
+    access      = string
+    allowed_ips = optional(list(string))
+  }))
+  description = "Appliance services (ICMP, web, SNMP) reachable on the WAN, keyed by service"
+  default     = {}
+}
+
+variable "content_filtering" {
+  type = object({
+    blocked_url_categories = optional(list(string), [])
+    allowed_url_patterns   = optional(list(string), [])
+    blocked_url_patterns   = optional(list(string), [])
+    url_category_list_size = optional(string)
+  })
+  description = "Appliance content filtering; null leaves it unmanaged"
+  default     = null
+}
+
+variable "security_malware" {
+  type = object({
+    mode = string
+    allowed_urls = optional(list(object({
+      url     = string
+      comment = optional(string)
+    })), [])
+    allowed_files = optional(list(object({
+      sha256  = string
+      comment = optional(string)
+    })), [])
+  })
+  description = "Appliance AMP malware protection; null leaves it unmanaged"
+  default     = null
+}
+
+variable "security_intrusion" {
+  type = object({
+    mode                             = string
+    ids_rulesets                     = optional(string)
+    protected_networks_use_default   = optional(bool)
+    protected_networks_included_cidr = optional(list(string))
+    protected_networks_excluded_cidr = optional(list(string))
+  })
+  description = "Appliance intrusion detection/prevention; null leaves it unmanaged"
+  default     = null
+}
+
+variable "appliance_settings" {
+  type = object({
+    client_tracking_method = optional(string, "MAC address")
+    deployment_mode        = optional(string, "routed")
+    dynamic_dns_enabled    = optional(bool, true)
+    dynamic_dns_prefix     = optional(string)
+  })
+  description = "Appliance settings (client tracking, deployment mode, dynamic DNS); null leaves them unmanaged"
+  default     = null
+}
+
+variable "uplink_bandwidth" {
+  type = object({
+    wan1_limit_up       = optional(number)
+    wan1_limit_down     = optional(number)
+    wan2_limit_up       = optional(number)
+    wan2_limit_down     = optional(number)
+    cellular_limit_up   = optional(number)
+    cellular_limit_down = optional(number)
+  })
+  description = "Appliance uplink bandwidth limits in kbps; null leaves them unmanaged"
+  default     = null
+}
+
+variable "site_to_site_vpn" {
+  type = object({
+    mode = string
+    hubs = optional(list(object({
+      hub_id            = string
+      use_default_route = optional(bool, false)
+    })), [])
+    subnets = optional(list(object({
+      local_subnet = string
+      use_vpn      = optional(bool, true)
+    })), [])
+    subnet_nat_is_allowed = optional(bool, false)
+  })
+  description = "Auto VPN mode (hub, spoke, none), hubs and advertised subnets; null leaves it unmanaged"
+  default     = null
+}
+
+
+variable "traffic_analysis_mode" {
+  type        = string
+  description = "Traffic analysis mode (disabled, basic, detailed); null leaves it unmanaged"
+  default     = null
+}
