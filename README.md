@@ -51,8 +51,19 @@ module "meraki_network_somewhere_usa" {
     "1" = { name = "Guest", encryption_mode = "wpa", wpa_encryption_mode = "WPA2 only", splash_page = "Click-through splash page" }
   }
   wireless_settings = {}
+
+  # Switching: network-wide settings and per-switch port groups (keys of var.switches).
+  switch_settings = { dhcp_alerts_email_enabled = true }
+  switch_ports = {
+    "switch-01" = [
+      { ports = "1-46", type = "access", voice_vlan = 100, poe_enabled = true },
+      { ports = "47-52" },
+    ]
+  }
 }
 ```
+
+> `switch_ports` uses the provider's bulk `meraki_switch_ports` resource (one per switch). List every port: removing a port from a managed switch resets it to defaults. Include stack ports as `type = "stack"`.
 
 > SSID pre-shared keys are not managed. On import the provider reads the PSK into state, so the first plan shows `psk -> null` for each PSK SSID. Applying sends no PSK (the dashboard keeps it) and drops it from state.
 

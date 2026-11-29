@@ -346,3 +346,64 @@ variable "wireless_settings" {
   description = "Network-wide wireless settings; null leaves them unmanaged"
   default     = null
 }
+
+variable "switch_settings" {
+  type = object({
+    vlan                              = optional(number, 1)
+    use_combined_power                = optional(bool, false)
+    uplink_client_sampling_enabled    = optional(bool, false)
+    mac_blocklist_enabled             = optional(bool, false)
+    uplink_selection_failback_enabled = optional(bool, false)
+    uplink_selection_candidates       = optional(string, "all")
+    rstp_enabled                      = optional(bool, true)
+    stp_priority                      = optional(number, 32768)
+    default_mtu_size                  = optional(number, 9578)
+    dhcp_default_policy               = optional(string, "allow")
+    dhcp_allowed_servers              = optional(list(string), [])
+    dhcp_blocked_servers              = optional(list(string), [])
+    dhcp_alerts_email_enabled         = optional(bool, false)
+    dhcp_arp_inspection_enabled       = optional(bool, false)
+    acl_rules = optional(list(object({
+      policy     = string
+      comment    = optional(string)
+      ip_version = optional(string, "any")
+      protocol   = optional(string, "any")
+      src_cidr   = optional(string, "any")
+      src_port   = optional(string, "any")
+      dst_cidr   = optional(string, "any")
+      dst_port   = optional(string, "any")
+      vlan       = optional(string, "any")
+    })), [])
+  })
+  description = <<-EOT
+    Network-wide switch settings: general settings, STP (one bridge-priority entry per standalone
+    switch and per stack, all at stp_priority), MTU, DHCP server policy and ACL rules (excluding the
+    implicit default rule). null leaves them unmanaged.
+  EOT
+  default     = null
+}
+
+variable "switch_ports" {
+  type = map(list(object({
+    ports              = string # "1-11,13,15-52"
+    name               = optional(string)
+    enabled            = optional(bool, true)
+    type               = optional(string, "trunk")
+    vlan               = optional(number, 1)
+    voice_vlan         = optional(number)
+    allowed_vlans      = optional(string, "all")
+    poe_enabled        = optional(bool, false)
+    isolation_enabled  = optional(bool, false)
+    rstp_enabled       = optional(bool, true)
+    stp_guard          = optional(string, "disabled")
+    link_negotiation   = optional(string, "Auto negotiate")
+    access_policy_type = optional(string, "Open")
+    udld               = optional(string, "Alert only")
+    tags               = optional(list(string), [])
+  })))
+  description = <<-EOT
+    Switch port configuration keyed by a var.switches key; each entry is a group of ports sharing
+    settings. List every port of a switch: a port dropped from a managed switch is reset to defaults.
+  EOT
+  default     = {}
+}
