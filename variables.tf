@@ -233,3 +233,53 @@ variable "traffic_analysis_mode" {
   description = "Traffic analysis mode (disabled, basic, detailed); null leaves it unmanaged"
   default     = null
 }
+
+variable "vlans" {
+  type = map(object({
+    name                   = string
+    subnet                 = string
+    appliance_ip           = string
+    dhcp_handling          = optional(string, "Run a DHCP server")
+    dhcp_lease_time        = optional(string, "1 day")
+    dns_nameservers        = optional(list(string), [])
+    dhcp_boot_options      = optional(bool, false)
+    mandatory_dhcp_enabled = optional(bool, false)
+    reserved_ip_ranges = optional(list(object({
+      start   = string
+      end     = string
+      comment = optional(string, "")
+    })), [])
+    fixed_ip_assignments = optional(map(object({
+      ip   = string
+      name = string
+    })), {})
+  }))
+  description = <<-EOT
+    Appliance VLANs keyed by VLAN ID (requires vlans_enabled = true). dns_nameservers is a list
+    of IPs, or a single keyword (upstream_dns, google_dns, opendns); fixed_ip_assignments is keyed by MAC.
+  EOT
+  default     = {}
+}
+
+variable "single_lan" {
+  type = object({
+    subnet                 = string
+    appliance_ip           = string
+    mandatory_dhcp_enabled = optional(bool, false)
+  })
+  description = "Single-LAN addressing when vlans_enabled = false (the provider does not manage single-LAN DHCP); null leaves it unmanaged"
+  default     = null
+}
+
+variable "appliance_ports" {
+  type = map(object({
+    enabled               = optional(bool, true)
+    type                  = optional(string, "trunk")
+    vlan                  = optional(number, 1)
+    allowed_vlans         = optional(string, "all")
+    drop_untagged_traffic = optional(bool, false)
+    access_policy         = optional(string)
+  }))
+  description = "Appliance LAN ports keyed by port number"
+  default     = {}
+}
