@@ -44,8 +44,17 @@ module "meraki_network_somewhere_usa" {
     }
   }
   appliance_ports = { "5" = { type = "trunk", vlan = 1 } }
+
+  # Wireless: SSIDs keyed by slot number. PSKs are never sent, so the dashboard keeps its keys.
+  ssids = {
+    "0" = { name = "Office", encryption_mode = "wpa", wpa_encryption_mode = "WPA2 only", ip_assignment_mode = "Bridge mode" }
+    "1" = { name = "Guest", encryption_mode = "wpa", wpa_encryption_mode = "WPA2 only", splash_page = "Click-through splash page" }
+  }
+  wireless_settings = {}
 }
 ```
+
+> SSID pre-shared keys are not managed. On import the provider reads the PSK into state, so the first plan shows `psk -> null` for each PSK SSID. Applying sends no PSK (the dashboard keeps it) and drops it from state.
 
 > `single_lan` manages only the subnet and appliance IP: provider 1.16 has no single-LAN DHCP settings.
 
