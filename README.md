@@ -30,8 +30,24 @@ module "meraki_network_somewhere_usa" {
     subnets = [{ local_subnet = "10.0.0.0/24" }]
   }
   traffic_analysis_mode = "detailed"
+
+  # LAN: VLANs (vlans_enabled = true) or a single LAN, plus MX LAN ports.
+  vlans = {
+    "1" = {
+      name            = "Default"
+      subnet          = "10.0.0.0/24"
+      appliance_ip    = "10.0.0.1"
+      dns_nameservers = ["10.0.0.53"]
+      fixed_ip_assignments = {
+        "00:11:22:33:44:55" = { ip = "10.0.0.10", name = "printer" }
+      }
+    }
+  }
+  appliance_ports = { "5" = { type = "trunk", vlan = 1 } }
 }
 ```
+
+> `single_lan` manages only the subnet and appliance IP: provider 1.16 has no single-LAN DHCP settings.
 
 > `blocked_url_categories` is write-only in the provider: importing an existing network shows a one-time update, and dashboard changes to categories are not detected.
 
