@@ -283,3 +283,48 @@ variable "appliance_ports" {
   description = "Appliance LAN ports keyed by port number"
   default     = {}
 }
+
+variable "ssids" {
+  type = map(object({
+    name                          = string
+    enabled                       = optional(bool, true)
+    auth_mode                     = optional(string, "psk")
+    encryption_mode               = optional(string)
+    wpa_encryption_mode           = optional(string)
+    ip_assignment_mode            = optional(string, "NAT mode")
+    splash_page                   = optional(string, "None")
+    visible                       = optional(bool, true)
+    available_on_all_aps          = optional(bool, true)
+    band_selection                = optional(string, "Dual band operation")
+    min_bitrate                   = optional(number, 1)
+    lan_isolation_enabled         = optional(bool)
+    mandatory_dhcp_enabled        = optional(bool, false)
+    use_vlan_tagging              = optional(bool)
+    default_vlan_id               = optional(number)
+    per_client_bandwidth_limit_up = optional(number, 0)
+    per_client_bandwidth_limit_dn = optional(number, 0)
+    per_ssid_bandwidth_limit_up   = optional(number, 0)
+    per_ssid_bandwidth_limit_dn   = optional(number, 0)
+    dot11r_enabled                = optional(bool)
+    dot11w_enabled                = optional(bool)
+    speed_burst_enabled           = optional(bool)
+  }))
+  description = <<-EOT
+    Wireless SSIDs keyed by slot number (0-14). Pre-shared keys are never managed: the module
+    doesn't send psk, so the dashboard keeps whatever key is set there.
+  EOT
+  default     = {}
+}
+
+variable "wireless_settings" {
+  type = object({
+    meshing_enabled                         = optional(bool, true)
+    ipv6_bridge_enabled                     = optional(bool, false)
+    location_analytics_enabled              = optional(bool, false)
+    led_lights_on                           = optional(bool, true)
+    multicast_to_unicast_conversion_enabled = optional(bool, false)
+    upgrade_strategy                        = optional(string, "minimizeUpgradeTime")
+  })
+  description = "Network-wide wireless settings; null leaves them unmanaged"
+  default     = null
+}
