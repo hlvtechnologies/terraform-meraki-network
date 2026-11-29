@@ -222,6 +222,7 @@ variable "site_to_site_vpn" {
       use_vpn      = optional(bool, true)
     })), [])
     subnet_nat_is_allowed = optional(bool, false)
+    nat_traversal_mode    = optional(string, "automatic")
   })
   description = "Auto VPN mode (hub, spoke, none), hubs and advertised subnets; null leaves it unmanaged"
   default     = null
@@ -253,6 +254,10 @@ variable "vlans" {
       ip   = string
       name = string
     })), {})
+    uplinks = optional(list(object({
+      interface   = string
+      nat_enabled = optional(bool, true)
+    })), [{ interface = "wan1" }, { interface = "wan2" }])
   }))
   description = <<-EOT
     Appliance VLANs keyed by VLAN ID (requires vlans_enabled = true). dns_nameservers is a list

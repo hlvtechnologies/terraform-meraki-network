@@ -15,6 +15,7 @@ resource "meraki_appliance_vlan" "this" {
   ipv6_enabled              = false
   reserved_ip_ranges        = each.value.reserved_ip_ranges
   fixed_ip_assignments      = each.value.fixed_ip_assignments
+  uplinks                   = each.value.uplinks
 
   lifecycle {
     precondition {
