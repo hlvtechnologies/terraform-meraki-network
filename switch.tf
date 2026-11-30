@@ -39,10 +39,18 @@ resource "meraki_switch_stp" "this" {
 
   network_id   = meraki_network.this.id
   rstp_enabled = var.switch_settings.rstp_enabled
-  stp_bridge_priority = concat(
-    [for k, s in var.switches : { switches = [s.serial], stp_priority = var.switch_settings.stp_priority } if !contains(local.stacked_switch_keys, k)],
-    [for k, _ in var.switch_stacks : { stacks = [meraki_switch_stack.this[k].id], stp_priority = var.switch_settings.stp_priority }],
-  )
+  # One entry per priority: on refresh the provider merges every entry sharing a priority
+  # into one, so per-switch/per-stack entries would show a perpetual diff.
+  stp_bridge_priority = length(local.stp_switches) + length(local.stp_stacks) == 0 ? [] : [{
+    switches     = length(local.stp_switches) > 0 ? local.stp_switches : null
+    stacks       = length(local.stp_stacks) > 0 ? local.stp_stacks : null
+    stp_priority = var.switch_settings.stp_priority
+  }]
+}
+
+locals {
+  stp_switches = [for k, s in var.switches : s.serial if !contains(local.stacked_switch_keys, k)]
+  stp_stacks   = [for k, _ in var.switch_stacks : meraki_switch_stack.this[k].id]
 }
 
 resource "meraki_switch_mtu" "this" {
