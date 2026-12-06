@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/hlvtechnologies/terraform-meraki-network/compare/v0.3.0...v0.4.0) (2026-12-06)
+
+
+### Features
+
+* manage appliance security, content filtering, uplink limits, Auto VPN and traffic analysis ([#11](https://github.com/hlvtechnologies/terraform-meraki-network/issues/11)) ([d4e58f8](https://github.com/hlvtechnologies/terraform-meraki-network/commit/d4e58f8b32fe8e417da8e6572559882aa51fdbbd))
+* manage appliance VLANs, single LAN and MX LAN ports ([#12](https://github.com/hlvtechnologies/terraform-meraki-network/issues/12)) ([999f0aa](https://github.com/hlvtechnologies/terraform-meraki-network/commit/999f0aa5350e061f23148446437c685bcf9c99da))
+* manage switch settings, STP, MTU, DHCP server policy, ACLs and ports ([#14](https://github.com/hlvtechnologies/terraform-meraki-network/issues/14)) ([0178788](https://github.com/hlvtechnologies/terraform-meraki-network/commit/01787880994a9c5927ae8f80f11896edcfd8459a))
+* manage wireless SSIDs and network wireless settings ([#13](https://github.com/hlvtechnologies/terraform-meraki-network/issues/13)) ([3db1a33](https://github.com/hlvtechnologies/terraform-meraki-network/commit/3db1a33bcd68074afd7796b2a3023d507e09c601))
+
+
+### Bug Fixes
+
+* emit one STP bridge priority entry per priority ([#15](https://github.com/hlvtechnologies/terraform-meraki-network/issues/15)) ([f8b60c8](https://github.com/hlvtechnologies/terraform-meraki-network/commit/f8b60c8dedd82660fc84f2906867e29dc16219b0))
+
 ## [0.3.0](https://github.com/hlvtechnologies/terraform-meraki-network/compare/v0.2.0...v0.3.0) (2026-03-20)
 
 
