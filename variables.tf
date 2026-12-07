@@ -448,3 +448,73 @@ variable "alert_settings" {
   description = "Network alert settings; alerts lists the alert types to manage (others are left as-is by the API). null leaves alert settings unmanaged."
   default     = null
 }
+
+variable "traffic_shaping" {
+  type = object({
+    global_bandwidth_limit_up   = optional(number, 0) # kbps per client, 0 = unlimited
+    global_bandwidth_limit_down = optional(number, 0)
+    default_rules_enabled       = optional(bool, true)
+    rules = optional(list(object({
+      definitions = list(object({
+        type  = string
+        value = string
+      }))
+      priority                            = optional(string)
+      dscp_tag_value                      = optional(number)
+      per_client_bandwidth_limit_settings = optional(string)
+      per_client_bandwidth_limit_up       = optional(number)
+      per_client_bandwidth_limit_down     = optional(number)
+    })), [])
+  })
+  description = "MX traffic shaping: global per-client limits and shaping rules (in order). null leaves them unmanaged."
+  default     = null
+}
+
+variable "uplink_selection" {
+  type = object({
+    active_active_auto_vpn_enabled          = optional(bool, true)
+    default_uplink                          = optional(string, "wan1")
+    load_balancing_enabled                  = optional(bool, false)
+    failover_and_failback_immediate_enabled = optional(bool, false)
+    wan_traffic_uplink_preferences = optional(list(object({
+      preferred_uplink = string
+      vrf_id           = optional(string)
+      traffic_filters = list(object({
+        type             = string
+        protocol         = optional(string)
+        source_cidr      = optional(string)
+        source_host      = optional(number)
+        source_port      = optional(string)
+        source_vlan      = optional(number)
+        destination_cidr = optional(string)
+        destination_port = optional(string)
+      }))
+    })), [])
+    vpn_traffic_uplink_preferences = optional(list(object({
+      preferred_uplink               = string
+      vrf_id                         = optional(string)
+      fail_over_criterion            = optional(string)
+      performance_class_type         = optional(string)
+      builtin_performance_class_name = optional(string)
+      custom_performance_class_id    = optional(string)
+      traffic_filters = list(object({
+        type                = string
+        id                  = optional(string)
+        protocol            = optional(string)
+        source_cidr         = optional(string)
+        source_host         = optional(number)
+        source_port         = optional(string)
+        source_vlan         = optional(number)
+        source_network      = optional(string)
+        destination_cidr    = optional(string)
+        destination_fqdn    = optional(string)
+        destination_host    = optional(number)
+        destination_port    = optional(string)
+        destination_vlan    = optional(number)
+        destination_network = optional(string)
+      }))
+    })), [])
+  })
+  description = "MX uplink selection: default uplink, load balancing, failover and uplink preferences. null leaves it unmanaged."
+  default     = null
+}
