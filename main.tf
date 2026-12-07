@@ -29,12 +29,14 @@ resource "meraki_appliance_vlans_settings" "this" {
   vlans_enabled = var.vlans_enabled
 }
 
+# Keyed by server name. The URL is usually a credential (Slack/Teams), so it is marked
+# sensitive to keep it out of plan output; it is still stored in state.
 resource "meraki_network_webhook_http_server" "this" {
   for_each = var.webhooks
 
   name                                 = each.key
   network_id                           = meraki_network.this.id
-  url                                  = each.value.url
+  url                                  = sensitive(each.value.url)
   payload_template_name                = each.value.payload_template_name
   payload_template_payload_template_id = each.value.payload_template_payload_template_id
   shared_secret                        = each.value.shared_secret
