@@ -48,6 +48,17 @@ resource "meraki_wireless_ssid" "this" {
   dot11r_adaptive = each.value._secure ? each.value.dot11r_adaptive : null
   dot11w_enabled  = each.value._secure ? each.value.dot11w_enabled : null
   dot11w_required = each.value._secure ? each.value.dot11w_required : null
+
+  # Write-only: the key comes from the ephemeral ssid_psks input and never lands in state.
+  psk_wo         = each.value.psk_version != null ? var.ssid_psks[each.key] : null
+  psk_wo_version = each.value.psk_version
+
+  lifecycle {
+    precondition {
+      condition     = each.value.psk_version == null || contains(keys(var.ssid_psks), each.key)
+      error_message = "SSID ${each.key} sets psk_version but has no key in ssid_psks."
+    }
+  }
 }
 
 resource "meraki_wireless_settings" "this" {

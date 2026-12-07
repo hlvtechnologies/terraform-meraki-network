@@ -236,6 +236,31 @@ variable "traffic_analysis_mode" {
   default     = null
 }
 
+variable "network_settings" {
+  type = object({
+    local_status_page_enabled  = optional(bool, true)
+    remote_status_page_enabled = optional(bool, true)
+    secure_port_enabled        = optional(bool, false)
+    named_vlans_enabled        = optional(bool) # null leaves it unmanaged (only some networks support it)
+    local_status_page_authentication = optional(object({
+      enabled  = optional(bool, true)
+      username = optional(string, "admin")
+      # Set to manage the password from local_status_page_password; change it to push a new one:
+      password_version = optional(number)
+    }), {})
+  })
+  description = "Network settings (local/remote status page, secure port, named VLANs); null leaves them unmanaged"
+  default     = null
+}
+
+variable "local_status_page_password" {
+  type        = string
+  description = "Local status page password, sent when network_settings sets a password_version. Ephemeral: never stored in state or plans."
+  default     = null
+  sensitive   = true
+  ephemeral   = true
+}
+
 variable "vlans" {
   type = map(object({
     name                   = string
@@ -323,14 +348,25 @@ variable "ssids" {
     dns_rewrite_nameservers         = optional(list(string), [])
     # Splash pages only:
     walled_garden_enabled = optional(bool, false)
+    # Set to manage the pre-shared key from ssid_psks; change it to push a rotated key:
+    psk_version = optional(number)
   }))
   description = <<-EOT
-    Wireless SSIDs keyed by slot number (0-14). Pre-shared keys are never managed: the module
-    doesn't send psk, so the dashboard keeps whatever key is set there. Mode-specific fields are
+    Wireless SSIDs keyed by slot number (0-14). Pre-shared keys are only managed for SSIDs with a
+    psk_version: the key comes from the ephemeral ssid_psks input, so it never lands in state or
+    plans. Without one, the dashboard keeps whatever key is set there. Mode-specific fields are
     only sent where the API applies them (bridge: LAN isolation, VLAN tagging; NAT: adult content
     filtering, DNS rewrite; splash pages: walled garden; non-open auth: 802.11r/w).
   EOT
   default     = {}
+}
+
+variable "ssid_psks" {
+  type        = map(string)
+  description = "Pre-shared keys keyed by SSID slot number, for SSIDs with a psk_version. Ephemeral: never stored in state or plans."
+  default     = {}
+  sensitive   = true
+  ephemeral   = true
 }
 
 variable "wireless_settings" {
