@@ -7,7 +7,7 @@ OpenTofu/Terraform module that creates a [Cisco Meraki network](https://develope
 ```hcl
 module "meraki_network_somewhere_usa" {
   source  = "hlvtechnologies/network"
-  version = "~> 0.5"
+  version = "~> 0.6"
 
   organization_id = "123456"
   network_name    = "Somewhere_USA"
