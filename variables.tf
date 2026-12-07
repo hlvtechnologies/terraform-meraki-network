@@ -60,13 +60,14 @@ variable "vlans_enabled" {
 
 variable "webhooks" {
   type = map(object({
-    name                                 = string
+    name                                 = optional(string) # deprecated: the map key is the server name
     url                                  = string
-    payload_template_name                = string
-    payload_template_payload_template_id = string
-    shared_secret                        = string
+    payload_template_name                = optional(string)
+    payload_template_payload_template_id = optional(string)
+    shared_secret                        = optional(string)
   }))
-  default = {}
+  description = "Webhook HTTP servers keyed by name. Alert settings refer to them by that name."
+  default     = {}
 }
 
 variable "syslog_servers" {
@@ -406,4 +407,44 @@ variable "switch_ports" {
     settings. List every port of a switch: a port dropped from a managed switch is reset to defaults.
   EOT
   default     = {}
+}
+
+variable "alert_settings" {
+  type = object({
+    default_destinations = optional(object({
+      emails     = optional(list(string), [])
+      all_admins = optional(bool, false)
+      snmp       = optional(bool, false)
+      webhooks   = optional(list(string), []) # names from var.webhooks
+    }), {})
+    muting_by_port_schedules_enabled = optional(bool)
+    alerts = optional(list(object({
+      type    = string
+      enabled = optional(bool, true)
+      destinations = optional(object({
+        emails      = optional(list(string), [])
+        all_admins  = optional(bool, false)
+        snmp        = optional(bool, false)
+        webhooks    = optional(list(string), []) # names from var.webhooks
+        sms_numbers = optional(list(string))
+      }), {})
+      filters = optional(object({
+        timeout         = optional(number)
+        threshold       = optional(number)
+        period          = optional(number)
+        selector        = optional(string)
+        min_duration    = optional(number)
+        lookback_window = optional(number)
+        failure_type    = optional(string)
+        priority        = optional(string)
+        regex           = optional(string)
+        name            = optional(string)
+        tag             = optional(string)
+        ssid_num        = optional(number)
+        serials         = optional(set(string))
+      }), {})
+    })), [])
+  })
+  description = "Network alert settings; alerts lists the alert types to manage (others are left as-is by the API). null leaves alert settings unmanaged."
+  default     = null
 }
