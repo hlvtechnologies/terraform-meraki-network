@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/hlvtechnologies/terraform-meraki-network/compare/v0.4.0...v0.5.0) (2026-12-07)
+
+
+### Features
+
+* manage network alert settings; reference webhooks by name ([#17](https://github.com/hlvtechnologies/terraform-meraki-network/issues/17)) ([84cc181](https://github.com/hlvtechnologies/terraform-meraki-network/commit/84cc181a35fac16c9919c2cec629a713db52f734))
+
+
+### Bug Fixes
+
+* emit one STP bridge priority entry per priority ([#15](https://github.com/hlvtechnologies/terraform-meraki-network/issues/15)) ([f8b60c8](https://github.com/hlvtechnologies/terraform-meraki-network/commit/f8b60c8dedd82660fc84f2906867e29dc16219b0))
+
 ## [0.4.0](https://github.com/hlvtechnologies/terraform-meraki-network/compare/v0.3.0...v0.4.0) (2026-12-06)
 
 
